@@ -138,8 +138,9 @@ input[type="number"]{font-family:var(--mono);font-size:13.5px;}
 <!-- ========== ABA 1: ORÇAMENTO ========== -->
 <div id="orcamento" class="page active">
   <div class="info-box">
-    <strong>Preço unitário:</strong> campo <em>"Custo unitário direto total"</em> no rodapé de cada ficha SICRO.<br>
-    <strong>Código SICRO:</strong> número no canto superior esquerdo da ficha (ex: 5501880).
+    <strong>Código SICRO:</strong> número no canto superior esquerdo da ficha.<br>
+    <strong>Produção da equipe:</strong> canto superior direito da ficha SICRO.<br>
+    <strong>Preço unitário:</strong> campo <em>"Custo unitário direto total"</em> no rodapé de cada ficha.
   </div>
 
   <div class="card" id="servicos-card">
@@ -152,21 +153,10 @@ input[type="number"]{font-family:var(--mono);font-size:13.5px;}
   </div>
 
   <div class="card" id="resultado-orcamento" style="display:none">
-    <div class="section-title">Doc 4 — Extrato do plano de trabalho</div>
-    <div class="grid-2">
-      <div>
-        <p style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">LA 1 — Carregadeira</p>
-        <table class="result-table" id="tabela-la1"></table>
-      </div>
-      <div>
-        <p style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">LA 2 — Escavadeira</p>
-        <table class="result-table" id="tabela-la2"></table>
-      </div>
-    </div>
+    <div class="section-title">Extrato — Serviços e produção</div>
+    <table class="result-table" id="tabela-sicro"></table>
     <div class="sep"></div>
     <div class="metric-row" id="metricas-orc"></div>
-    <p style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:8px">Ranking de linhas de ação — maior custo para menor</p>
-    <table class="rank-table" id="tabela-rank"></table>
   </div>
 </div>
 
@@ -370,28 +360,16 @@ function renderServicos(){
         <strong>Serviço ${i+1}</strong>
         <button onclick="removeServico(${i})" class="link-remove">remover</button>
       </div>
-      <div class="grid-2" style="gap:12px;margin-bottom:10px">
+      <div style="display:grid;grid-template-columns:2fr 80px 1fr;gap:10px;margin-bottom:10px">
         <div class="field"><label>Descrição</label><input type="text" value="${s.desc}" onchange="servicosData[${i}].desc=this.value"></div>
-        <div style="display:grid;grid-template-columns:90px 1fr;gap:10px">
-          <div class="field"><label>Unidade</label><input type="text" value="${s.un}" onchange="servicosData[${i}].un=this.value"></div>
-          <div class="field"><label>Quantidade</label><input type="number" value="${s.qtd}" step="0.01" onchange="servicosData[${i}].qtd=parseFloat(this.value)"></div>
-        </div>
+        <div class="field"><label>Unidade</label><input type="text" value="${s.un}" onchange="servicosData[${i}].un=this.value"></div>
+        <div class="field"><label>Quantidade</label><input type="number" value="${s.qtd}" step="0.01" onchange="servicosData[${i}].qtd=parseFloat(this.value)"></div>
       </div>
-      <div class="grid-2" style="gap:12px">
-        <div class="la-block c1">
-          <p class="tag">LA 1 — Carregadeira</p>
-          <div class="grid-2" style="gap:10px">
-            <div class="field" style="margin-bottom:0"><label>Código SICRO</label><input type="text" value="${s.cod1}" onchange="servicosData[${i}].cod1=this.value"></div>
-            <div class="field" style="margin-bottom:0"><label>Preço unit. R$/m³ <span class="hint">("Custo unit. direto total")</span></label><input type="number" value="${s.pu1}" step="0.01" onchange="servicosData[${i}].pu1=parseFloat(this.value)"></div>
-          </div>
-        </div>
-        <div class="la-block c2">
-          <p class="tag">LA 2 — Escavadeira</p>
-          <div class="grid-2" style="gap:10px">
-            <div class="field" style="margin-bottom:0"><label>Código SICRO</label><input type="text" value="${s.cod2}" onchange="servicosData[${i}].cod2=this.value"></div>
-            <div class="field" style="margin-bottom:0"><label>Preço unit. R$/m³ <span class="hint">("Custo unit. direto total")</span></label><input type="number" value="${s.pu2}" step="0.01" onchange="servicosData[${i}].pu2=parseFloat(this.value)"></div>
-          </div>
-        </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:10px">
+        <div class="field" style="margin-bottom:0"><label>Cód SICRO LA1</label><input type="text" value="${s.cod1}" onchange="servicosData[${i}].cod1=this.value"></div>
+        <div class="field" style="margin-bottom:0"><label>P. Unit LA1 (R$/m³)</label><input type="number" value="${s.pu1}" step="0.01" onchange="servicosData[${i}].pu1=parseFloat(this.value)"></div>
+        <div class="field" style="margin-bottom:0"><label>Cód SICRO LA2</label><input type="text" value="${s.cod2}" onchange="servicosData[${i}].cod2=this.value"></div>
+        <div class="field" style="margin-bottom:0"><label>P. Unit LA2 (R$/m³)</label><input type="number" value="${s.pu2}" step="0.01" onchange="servicosData[${i}].pu2=parseFloat(this.value)"></div>
       </div>
     </div>`).join('');
 }
@@ -399,39 +377,46 @@ function addServico(){servicosData.push({desc:'Novo serviço',un:'m³',qtd:0,cod
 function removeServico(i){servicosData.splice(i,1);renderServicos();}
 
 function calcOrcamento(){
-  let t1=0,t2=0,rows1=[],rows2=[];
-  servicosData.forEach(s=>{
-    const r1=s.qtd*s.pu1,r2=s.qtd*s.pu2;
-    t1+=r1;t2+=r2;
-    rows1.push([s.desc,s.un,fmtN(s.qtd),s.cod1,fmtR(s.pu1),fmtR(r1)]);
-    rows2.push([s.desc,s.un,fmtN(s.qtd),s.cod2,fmtR(s.pu2),fmtR(r2)]);
-  });
-  totLA1=t1;totLA2=t2;
+  let t1=0,t2=0;
+  const prodEl=document.getElementById('prod_h');
+  const prod=prodEl?parseFloat(prodEl.value)||243.82:243.82;
 
-  function buildTable(id,rows,tot){
-    document.getElementById(id).innerHTML=`<thead><tr><th>Descrição</th><th>Un</th><th>Qtd</th><th>SICRO</th><th>P.Unit</th><th>Total</th></tr></thead>
-    <tbody>${rows.map(r=>`<tr>${r.map((c,j)=>`<td class="${j>=3?'num':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
-    <tfoot><tr><td colspan="5">Total</td><td class="num">${fmtR(tot)}</td></tr></tfoot>`;
-  }
-  buildTable('tabela-la1',rows1,t1);
-  buildTable('tabela-la2',rows2,t2);
+  const rows=servicosData.map(s=>{
+    const h=s.qtd/prod;
+    const r1=s.qtd*s.pu1, r2=s.qtd*s.pu2;
+    t1+=r1; t2+=r2;
+    return {desc:s.desc,un:s.un,qtd:s.qtd,cod1:s.cod1,pu1:s.pu1,cod2:s.cod2,pu2:s.pu2,h,r1,r2};
+  });
+  totLA1=t1; totLA2=t2;
+
+  document.getElementById('tabela-sicro').innerHTML=`
+    <thead><tr>
+      <th>Cód</th><th>Serviço</th><th>Produção (m³/h)</th>
+      <th class="num">Serviço a executar (m³)</th>
+      <th class="num">Horas necessárias</th>
+      <th class="num">P. Unit LA1 (R$)</th><th class="num">Total LA1 (R$)</th>
+      <th class="num">P. Unit LA2 (R$)</th><th class="num">Total LA2 (R$)</th>
+    </tr></thead>
+    <tbody>${rows.map(r=>`<tr>
+      <td style="font-family:var(--mono);font-size:12px">${r.cod1}</td>
+      <td>${r.desc}</td>
+      <td class="num">${fmtN(prod,2)}</td>
+      <td class="num">${fmtN(r.qtd,2)}</td>
+      <td class="num">${fmtN(r.h,4)}</td>
+      <td class="num">${fmtR(r.pu1)}</td><td class="num">${fmtR(r.r1)}</td>
+      <td class="num">${fmtR(r.pu2)}</td><td class="num">${fmtR(r.r2)}</td>
+    </tr>`).join('')}</tbody>
+    <tfoot><tr>
+      <td colspan="6">Total</td>
+      <td class="num">${fmtR(t1)}</td>
+      <td></td>
+      <td class="num">${fmtR(t2)}</td>
+    </tr></tfoot>`;
 
   document.getElementById('metricas-orc').innerHTML=`
-    <div class="metric"><div class="val">${fmtR(t1)}</div><div class="lbl">Total LA 1 — Carregadeira</div></div>
-    <div class="metric"><div class="val">${fmtR(t2)}</div><div class="lbl">Total LA 2 — Escavadeira</div></div>
+    <div class="metric"><div class="val">${fmtR(t1)}</div><div class="lbl">Total LA 1</div></div>
+    <div class="metric"><div class="val">${fmtR(t2)}</div><div class="lbl">Total LA 2</div></div>
     <div class="metric"><div class="val amber">${fmtR(Math.abs(t1-t2))}</div><div class="lbl">Diferença</div></div>`;
-
-  const las=[{la:'LA 1',eq:'Carregadeira',tot:t1},{la:'LA 2',eq:'Escavadeira',tot:t2}]
-    .sort((a,b)=>b.tot-a.tot);
-  const maxT=las[0].tot;
-  document.getElementById('tabela-rank').innerHTML=`
-    <thead><tr><th>Posição</th><th>Linha de ação</th><th>Equipamento principal</th><th>Custo total (R$)</th><th>Diferença para a 1ª</th></tr></thead>
-    <tbody>${las.map((l,i)=>`<tr>
-      <td>${i===0?'1º — mais cara':'2º'}</td>
-      <td>${l.la}</td><td>${l.eq}</td>
-      <td class="num">${fmtR(l.tot)}</td>
-      <td class="num">${i===0?'—':fmtR(maxT-l.tot)}</td>
-    </tr>`).join('')}</tbody>`;
 
   document.getElementById('resultado-orcamento').style.display='block';
   document.getElementById('resultado-orcamento').scrollIntoView({behavior:'smooth'});
@@ -514,12 +499,16 @@ function calcProducao(){
   const N=Math.ceil(totalH/hP);
   N_global=N;hSem_global=hS;
 
-  const a_p=s*I+1,b_p=s*(1-I)+1;
+  // Fórmula da Curva S padrão (VF 2025):
+  // %acum(n) = 1 − (1 − (n/N)^logI)^S
+  // onde I é o ponto de inflexão em % (ex: 50 → log10(50) ≈ 1,699)
+  const I_pct = parseFloat(document.getElementById('curva_I').value); // valor bruto, ex: 50
+  const logI = Math.log10(I_pct);
   let periodos=[],prev=0;
   for(let k=1;k<=N;k++){
     const x=k/N;
-    const acum=k===N?100:betaCDF(x,a_p,b_p)*100;
-    periodos.push({k,acum:parseFloat(acum.toFixed(1)),incr:parseFloat((acum-prev).toFixed(1))});
+    const acum=k===N?100:(1-Math.pow(1-Math.pow(x,logI),s))*100;
+    periodos.push({k,acum:parseFloat(acum.toFixed(2)),incr:parseFloat((acum-prev).toFixed(2))});
     prev=acum;
   }
   periodos_global=periodos;
