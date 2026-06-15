@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>VF 2025 — Planejamento e Controle</title>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#f4f1ea;--surface:#ffffff;--surface2:#faf8f3;--border:#e4ddcf;--border2:#d4ccba;
+  --accent:#2f5233;--accent-soft:#eef3ec;--accent2:#bd6b2c;--accent2-soft:#fbf1e6;
+  --text:#23231f;--text2:#5f5c52;--text3:#9a9587;
+  --danger:#b03b3b;--ok:#2c7a4a;
+  --radius:10px;--radius-sm:7px;
+  --font:'Inter',system-ui,-apple-system,sans-serif;--mono:'JetBrains Mono',ui-monospace,monospace;
+  --shadow:0 1px 2px rgba(35,35,31,.04),0 1px 3px rgba(35,35,31,.06);
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{background:var(--bg);color:var(--text);font-family:var(--font);font-size:15px;line-height:1.55;-webkit-font-smoothing:antialiased;}
+.shell{max-width:1080px;margin:0 auto;padding:0 20px;}
+
+header{position:sticky;top:0;z-index:100;background:rgba(244,241,234,.86);backdrop-filter:saturate(1.2) blur(10px);border-bottom:1px solid var(--border);}
+.header-inner{max-width:1080px;margin:0 auto;padding:18px 20px 0;}
+.brand{display:flex;align-items:center;gap:11px;margin-bottom:14px;}
+.brand-mark{width:30px;height:30px;border-radius:8px;background:var(--accent);color:#fff;display:flex;align-items:center;justify-content:center;font-weight:600;font-size:14px;letter-spacing:-.02em;flex-shrink:0;}
+.brand h1{font-size:16px;font-weight:600;letter-spacing:-.01em;}
+.brand .sub{font-size:12.5px;color:var(--text3);font-weight:400;}
+
+.tabs{display:flex;gap:2px;overflow-x:auto;scrollbar-width:none;}
+.tabs::-webkit-scrollbar{display:none;}
+.tab{padding:10px 16px;cursor:pointer;font-size:13.5px;font-weight:500;color:var(--text2);border-bottom:2.5px solid transparent;margin-bottom:-1px;transition:color .15s,border-color .15s;user-select:none;white-space:nowrap;border-radius:6px 6px 0 0;}
+.tab.active{color:var(--accent);border-color:var(--accent);}
+.tab:hover:not(.active){color:var(--text);background:var(--accent-soft);}
+
+.page{display:none;padding:26px 20px 60px;max-width:1080px;margin:0 auto;animation:fade .25s ease;}
+.page.active{display:block;}
+@keyframes fade{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:none;}}
+
+.section-title{font-size:11.5px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--text3);margin-bottom:15px;}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:22px 24px;margin-bottom:18px;box-shadow:var(--shadow);}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+.grid-3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:16px;}
+label{font-size:13px;color:var(--text2);display:block;margin-bottom:6px;font-weight:500;}
+label .hint{font-size:11px;color:var(--text3);font-style:normal;font-weight:400;}
+input[type="number"],input[type="text"],select{width:100%;border:1px solid var(--border2);border-radius:var(--radius-sm);padding:9px 11px;font-size:14px;font-family:var(--font);background:var(--surface);color:var(--text);transition:border-color .15s,box-shadow .15s;}
+input:focus,select:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft);}
+input[type="number"]{font-family:var(--mono);font-size:13.5px;}
+.field{margin-bottom:14px;}
+
+.btn{background:var(--accent);color:#fff;border:none;padding:10px 20px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:600;font-family:var(--font);cursor:pointer;transition:transform .1s,box-shadow .15s,background .15s;box-shadow:var(--shadow);}
+.btn:hover{background:#264227;}
+.btn:active{transform:translateY(1px);}
+.btn-outline{background:var(--surface);color:var(--accent);border:1px solid var(--border2);padding:9px 18px;border-radius:var(--radius-sm);font-size:13.5px;font-weight:500;font-family:var(--font);cursor:pointer;transition:background .15s,border-color .15s;}
+.btn-outline:hover{background:var(--accent-soft);border-color:var(--accent);}
+.btn-row{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:16px;}
+
+.result-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:10px;border-radius:var(--radius-sm);overflow:hidden;}
+.result-table th{background:var(--accent-soft);color:var(--accent);padding:9px 13px;text-align:left;font-weight:600;font-size:11.5px;letter-spacing:.03em;text-transform:uppercase;}
+.result-table td{padding:9px 13px;border-bottom:1px solid var(--border);}
+.result-table tbody tr:last-child td{border-bottom:none;}
+.result-table tr:hover td{background:var(--surface2);}
+.result-table .num{text-align:right;font-family:var(--mono);font-size:13px;}
+.result-table tfoot td{background:var(--accent-soft);font-weight:600;border-top:1.5px solid var(--accent);color:var(--accent);}
+
+.metric-row{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin-bottom:18px;}
+.metric{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;}
+.metric .val{font-size:23px;font-weight:600;color:var(--accent);font-family:var(--mono);letter-spacing:-.02em;}
+.metric .val.amber{color:var(--accent2);}
+.metric .lbl{font-size:11px;color:var(--text3);margin-top:3px;text-transform:uppercase;letter-spacing:.04em;font-weight:500;}
+
+.info-box{background:var(--accent2-soft);border:1px solid #f0dcc4;border-radius:var(--radius-sm);padding:12px 15px;font-size:13px;color:var(--text2);margin-bottom:16px;line-height:1.6;}
+.info-box strong{color:var(--text);font-weight:600;}
+.info-box em{color:var(--accent2);font-style:normal;font-weight:500;}
+
+.chart-wrap{position:relative;height:300px;margin-top:16px;}
+.legend-row{display:flex;gap:18px;flex-wrap:wrap;font-size:12.5px;color:var(--text2);margin-top:8px;}
+.legend-dot{width:11px;height:11px;border-radius:3px;display:inline-block;margin-right:6px;vertical-align:middle;}
+
+.badge{display:inline-block;padding:3px 11px;border-radius:20px;font-size:12px;font-weight:600;}
+.badge-green{background:#dcefe1;color:#226b3c;}
+.badge-amber{background:#fae8d3;color:#8a4d16;}
+.badge-red{background:#f8dede;color:#8a2929;}
+
+.rank-table{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:8px;border:1px solid var(--border);border-radius:var(--radius-sm);overflow:hidden;}
+.rank-table th{background:var(--accent-soft);color:var(--accent);padding:9px 13px;text-align:left;font-weight:600;font-size:11.5px;text-transform:uppercase;letter-spacing:.03em;}
+.rank-table td{padding:10px 13px;border-bottom:1px solid var(--border);}
+.rank-table tbody tr:last-child td{border-bottom:none;}
+.rank-table tr:first-child td{background:var(--accent2-soft);font-weight:600;}
+.rank-table .num{text-align:right;font-family:var(--mono);font-size:13px;}
+
+.sep{border:none;border-top:1px solid var(--border);margin:20px 0;}
+
+.sub-card{border:1px solid var(--border);border-radius:var(--radius-sm);padding:16px;margin-bottom:12px;background:var(--surface2);}
+.sub-card-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;}
+.sub-card-head strong{font-size:13px;font-weight:600;}
+.la-block{border-radius:var(--radius-sm);padding:12px 14px;}
+.la-block.c1{background:var(--accent-soft);}
+.la-block.c2{background:var(--accent2-soft);}
+.la-block .tag{font-size:10.5px;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;margin-bottom:10px;font-weight:600;}
+
+.toggle-row{display:inline-flex;gap:3px;background:var(--surface2);border-radius:var(--radius-sm);border:1px solid var(--border);padding:3px;margin-bottom:14px;}
+.toggle-btn{padding:7px 16px;font-size:12.5px;cursor:pointer;border:none;background:transparent;border-radius:5px;font-family:var(--font);font-weight:500;color:var(--text2);transition:background .15s,color .15s;}
+.toggle-btn.active{background:var(--accent);color:#fff;}
+
+.callout{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-sm);padding:11px 14px;font-size:13px;color:var(--text2);margin-bottom:14px;}
+.callout strong{color:var(--text);font-weight:600;}
+.iconbtn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:18px;line-height:1;padding:4px;border-radius:5px;transition:background .15s,color .15s;}
+.iconbtn:hover{background:#f4e3e3;color:var(--danger);}
+.link-remove{background:none;border:none;color:var(--text3);cursor:pointer;font-size:12.5px;transition:color .15s;}
+.link-remove:hover{color:var(--danger);}
+
+@media(max-width:700px){.grid-2,.grid-3{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="brand">
+      <div class="brand-mark">PC</div>
+      <div>
+        <h1>Planejamento e Controle</h1>
+        <div class="sub">Calculadora VF 2025</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <div class="tab active" onclick="showTab('orcamento')">Orçamento</div>
+      <div class="tab" onclick="showTab('producao')">Produção e Curva S</div>
+      <div class="tab" onclick="showTab('histograma')">Histograma</div>
+      <div class="tab" onclick="showTab('indicadores')">Indicadores</div>
+    </div>
+  </div>
+</header>
+
+<!-- ========== ABA 1: ORÇAMENTO ========== -->
+<div id="orcamento" class="page active">
+  <div class="info-box">
+    <strong>Preço unitário:</strong> campo <em>"Custo unitário direto total"</em> no rodapé de cada ficha SICRO.<br>
+    <strong>Código SICRO:</strong> número no canto superior esquerdo da ficha (ex: 5501880).
+  </div>
+
+  <div class="card" id="servicos-card">
+    <div class="section-title">Serviços de terraplenagem</div>
+    <div id="servicos-lista"></div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="addServico()">+ Adicionar serviço</button>
+      <button class="btn" onclick="calcOrcamento()">Calcular orçamento</button>
+    </div>
+  </div>
+
+  <div class="card" id="resultado-orcamento" style="display:none">
+    <div class="section-title">Doc 4 — Extrato do plano de trabalho</div>
+    <div class="grid-2">
+      <div>
+        <p style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">LA 1 — Carregadeira</p>
+        <table class="result-table" id="tabela-la1"></table>
+      </div>
+      <div>
+        <p style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">LA 2 — Escavadeira</p>
+        <table class="result-table" id="tabela-la2"></table>
+      </div>
+    </div>
+    <div class="sep"></div>
+    <div class="metric-row" id="metricas-orc"></div>
+    <p style="font-size:13px;font-weight:500;color:var(--text2);margin-bottom:8px">Ranking de linhas de ação — maior custo para menor</p>
+    <table class="rank-table" id="tabela-rank"></table>
+  </div>
+</div>
+
+<!-- ========== ABA 2: PRODUÇÃO E CURVA S ========== -->
+<div id="producao" class="page">
+  <div class="info-box">
+    <strong>Produção da equipe:</strong> canto superior direito da ficha SICRO — "Produção da equipe X,XX m³/h".<br>
+    <strong>Folga:</strong> semanas de manutenção entre categorias (sugestão do Cmt C Eqp).
+  </div>
+
+  <div class="grid-2">
+    <div class="card">
+      <div class="section-title">Parâmetros de produção</div>
+      <div class="field">
+        <label>Produção da equipe <span class="hint">(m³/h — "Produção da equipe" da ficha SICRO)</span></label>
+        <input type="number" id="prod_h" value="243.82" step="0.01">
+      </div>
+      <div class="field">
+        <label>Modo de entrada da jornada</label>
+        <div class="toggle-row">
+          <button class="toggle-btn active" onclick="setJornadaMode('hdia')" id="btn-hdia">h/dia × dias/sem</button>
+          <button class="toggle-btn" onclick="setJornadaMode('hsem')" id="btn-hsem">h/semana direto</button>
+        </div>
+      </div>
+      <div id="jornada-hdia">
+        <div class="grid-2">
+          <div class="field"><label>Horas produtivas/dia</label><input type="number" id="h_dia" value="8" step="1" min="1" max="24" oninput="syncJornada()"></div>
+          <div class="field"><label>Dias úteis/semana</label><input type="number" id="dias_sem" value="6" step="1" min="1" max="7" oninput="syncJornada()"></div>
+        </div>
+      </div>
+      <div id="jornada-hsem" style="display:none">
+        <div class="field"><label>Horas produtivas/semana <span class="hint">(ex: 44)</span></label><input type="number" id="h_sem_direto" value="44" step="1" min="1" oninput="syncJornada()"></div>
+      </div>
+      <div class="callout">
+        Jornada: <strong id="jornada-display">48 h/semana</strong> &nbsp;·&nbsp; <strong id="quinzena-display">Quinzena = 96 h</strong>
+      </div>
+      <div class="field">
+        <label>Semanas de folga entre etapas <span class="hint">(orientação do Cmt C Eqp)</span></label>
+        <input type="number" id="folga_sem" value="1" step="0.5" min="0">
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Parâmetros da curva S</div>
+      <div class="field">
+        <label>I — ponto de inflexão (%) <span class="hint">(fornecido pelo enunciado)</span></label>
+        <input type="number" id="curva_I" value="50" step="1" min="1" max="99">
+      </div>
+      <div class="field">
+        <label>s — coeficiente de forma <span class="hint">(fornecido pelo enunciado)</span></label>
+        <input type="number" id="curva_s" value="2.5" step="0.1" min="0.5">
+      </div>
+      <div class="field">
+        <label>Unidade de tempo</label>
+        <select id="unidade_tempo" onchange="syncJornada()">
+          <option value="quinzena" selected>Quinzena (2 semanas)</option>
+          <option value="mes">Mês (4 semanas)</option>
+          <option value="semana">Semana</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Volumes por etapa (do P Trab) — em ordem de execução</div>
+    <div class="info-box">Insira as etapas na ordem em que serão executadas. Folgas são adicionadas automaticamente entre elas.</div>
+    <div id="categorias-lista"></div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="addCategoria()">+ Adicionar etapa</button>
+      <button class="btn" onclick="calcProducao()">Calcular duração e gerar curva S</button>
+    </div>
+  </div>
+
+  <div id="resultado-producao" style="display:none">
+    <div class="metric-row" id="metricas-prod"></div>
+    <div class="card">
+      <div class="section-title">Detalhamento por etapa</div>
+      <table class="result-table" id="tabela-etapas"></table>
+    </div>
+    <div class="card">
+      <div class="section-title">Curva S teórica — % acumulado por período</div>
+      <table class="result-table" id="tabela-curva"></table>
+      <div class="chart-wrap">
+        <canvas id="chartCurvaS" role="img" aria-label="Curva S acumulada por período"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ABA 3: HISTOGRAMA ========== -->
+<div id="histograma" class="page">
+  <div class="info-box">
+    <strong>Caçambas (E9667):</strong> na ficha SICRO, seção <em>A — Equipamentos</em>, linha do 
+    <strong>E9667 — Caminhão basculante 14 m³</strong> → coluna <strong>Quantidade</strong>.<br>
+    <strong>Nº de semanas:</strong> duração de cada etapa em semanas (da memória de cálculo). Folgas: semanas zeradas entre etapas.
+  </div>
+  <div class="card">
+    <div class="section-title">Etapas e folgas</div>
+    <div id="cacambas-header" style="display:grid;grid-template-columns:2fr 120px 130px 32px;gap:8px;margin-bottom:6px">
+      <span style="font-size:11px;color:var(--text3);text-transform:uppercase">Descrição</span>
+      <span style="font-size:11px;color:var(--text3);text-transform:uppercase">Caçambas E9667<br><span style="font-style:italic;font-weight:400">(campo Qtd — SICRO A)</span></span>
+      <span style="font-size:11px;color:var(--text3);text-transform:uppercase">Nº de semanas</span>
+      <span></span>
+    </div>
+    <div id="cacambas-lista"></div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="addCacamba()">+ Adicionar linha</button>
+      <button class="btn" onclick="calcHistograma()">Gerar histograma</button>
+    </div>
+  </div>
+
+  <div id="resultado-histograma" style="display:none">
+    <div class="card">
+      <div class="section-title">Histograma de caçambas por período</div>
+      <div class="legend-row" id="legend-hist"></div>
+      <div class="chart-wrap">
+        <canvas id="chartHistograma" role="img" aria-label="Histograma de caçambas por período"></canvas>
+      </div>
+      <table class="result-table" id="tabela-hist" style="margin-top:16px"></table>
+    </div>
+  </div>
+</div>
+
+<!-- ========== ABA 4: INDICADORES ========== -->
+<div id="indicadores" class="page">
+  <div class="info-box">
+    <strong>IDP</strong> = VA / VP &nbsp;|&nbsp; <strong>IDC</strong> = VA / CR<br>
+    VA = % realizado × orçamento planejado total &nbsp;|&nbsp; VP = % planejado (curva S) × orçamento planejado total<br>
+    CR = recalcula o custo total com os preços unitários médios do OCA no período avaliado.<br>
+    O <strong>% planejado</strong> é puxado automaticamente da curva S calculada na aba Produção.
+  </div>
+
+  <div class="card">
+    <div class="section-title">Orçamento planejado total (LA mais cara)</div>
+    <div class="grid-2">
+      <div class="field">
+        <label>Orçamento total planejado (R$) <span class="hint">(total da LA mais cara — aba Orçamento)</span></label>
+        <input type="number" id="orc_total" value="2649905.64" step="0.01">
+      </div>
+      <div class="field" style="display:flex;align-items:flex-end">
+        <button class="btn-outline" onclick="puxarOrcamento()">Puxar da aba Orçamento</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-title">Avaliações por período</div>
+    <div class="info-box">
+      Para cada período avaliado, informe o <strong>% realizado</strong> (medição) e os 
+      <strong>preços unitários médios do OCA</strong> para recalcular o CR.
+    </div>
+    <div id="avaliacoes-lista"></div>
+    <div class="btn-row">
+      <button class="btn-outline" onclick="addAvaliacao()">+ Adicionar período</button>
+      <button class="btn" onclick="calcIndicadores()">Calcular IDC e IDP</button>
+    </div>
+  </div>
+
+  <div id="resultado-indicadores" style="display:none">
+    <div class="card">
+      <div class="section-title">Tabela de indicadores por período</div>
+      <table class="result-table" id="tabela-indicadores"></table>
+    </div>
+    <div class="card" id="card-viabilidade" style="display:none">
+      <div class="section-title">Análise de viabilidade — execução com meios próprios</div>
+      <div id="texto-viabilidade"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============ TABS ============
+function showTab(id){
+  ['orcamento','producao','histograma','indicadores'].forEach((t,i)=>{
+    document.querySelectorAll('.tab')[i].classList.toggle('active',t===id);
+    document.getElementById(t).classList.toggle('active',t===id);
+  });
+}
+
+// ============ GLOBALS ============
+let chartCurvaS=null, chartHist=null;
+let totLA1=0, totLA2=0;
+let periodos_global=[], N_global=12, hSem_global=48;
+let unTempo_global='quinzena';
+
+// ============ HELPERS ============
+function fmtR(v){return 'R$ '+v.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});}
+function fmtN(v,d=2){return v.toLocaleString('pt-BR',{minimumFractionDigits:d,maximumFractionDigits:d});}
+
+// ============ ABA 1: ORÇAMENTO ============
+let servicosData=[
+  {desc:'ECT mat. 1ª cat. – DMT 1.000 a 1.200 m',un:'m³',qtd:88759.68,cod1:'5501880',pu1:14.30,cod2:'5502114',pu2:8.80},
+  {desc:'ECT mat. 1ª cat. – DMT 1.400 a 1.600 m',un:'m³',qtd:75863.23,cod1:'5501882',pu1:14.85,cod2:'5502116',pu2:9.81},
+  {desc:'ECT mat. 1ª cat. – DMT 2.000 a 2.500 m',un:'m³',qtd:15530.15,cod1:'5501885',pu1:16.36,cod2:'5502119',pu2:11.37},
+];
+
+function renderServicos(){
+  document.getElementById('servicos-lista').innerHTML=servicosData.map((s,i)=>`
+    <div class="sub-card">
+      <div class="sub-card-head">
+        <strong>Serviço ${i+1}</strong>
+        <button onclick="removeServico(${i})" class="link-remove">remover</button>
+      </div>
+      <div class="grid-2" style="gap:12px;margin-bottom:10px">
+        <div class="field"><label>Descrição</label><input type="text" value="${s.desc}" onchange="servicosData[${i}].desc=this.value"></div>
+        <div style="display:grid;grid-template-columns:90px 1fr;gap:10px">
+          <div class="field"><label>Unidade</label><input type="text" value="${s.un}" onchange="servicosData[${i}].un=this.value"></div>
+          <div class="field"><label>Quantidade</label><input type="number" value="${s.qtd}" step="0.01" onchange="servicosData[${i}].qtd=parseFloat(this.value)"></div>
+        </div>
+      </div>
+      <div class="grid-2" style="gap:12px">
+        <div class="la-block c1">
+          <p class="tag">LA 1 — Carregadeira</p>
+          <div class="grid-2" style="gap:10px">
+            <div class="field" style="margin-bottom:0"><label>Código SICRO</label><input type="text" value="${s.cod1}" onchange="servicosData[${i}].cod1=this.value"></div>
+            <div class="field" style="margin-bottom:0"><label>Preço unit. R$/m³ <span class="hint">("Custo unit. direto total")</span></label><input type="number" value="${s.pu1}" step="0.01" onchange="servicosData[${i}].pu1=parseFloat(this.value)"></div>
+          </div>
+        </div>
+        <div class="la-block c2">
+          <p class="tag">LA 2 — Escavadeira</p>
+          <div class="grid-2" style="gap:10px">
+            <div class="field" style="margin-bottom:0"><label>Código SICRO</label><input type="text" value="${s.cod2}" onchange="servicosData[${i}].cod2=this.value"></div>
+            <div class="field" style="margin-bottom:0"><label>Preço unit. R$/m³ <span class="hint">("Custo unit. direto total")</span></label><input type="number" value="${s.pu2}" step="0.01" onchange="servicosData[${i}].pu2=parseFloat(this.value)"></div>
+          </div>
+        </div>
+      </div>
+    </div>`).join('');
+}
+function addServico(){servicosData.push({desc:'Novo serviço',un:'m³',qtd:0,cod1:'',pu1:0,cod2:'',pu2:0});renderServicos();}
+function removeServico(i){servicosData.splice(i,1);renderServicos();}
+
+function calcOrcamento(){
+  let t1=0,t2=0,rows1=[],rows2=[];
+  servicosData.forEach(s=>{
+    const r1=s.qtd*s.pu1,r2=s.qtd*s.pu2;
+    t1+=r1;t2+=r2;
+    rows1.push([s.desc,s.un,fmtN(s.qtd),s.cod1,fmtR(s.pu1),fmtR(r1)]);
+    rows2.push([s.desc,s.un,fmtN(s.qtd),s.cod2,fmtR(s.pu2),fmtR(r2)]);
+  });
+  totLA1=t1;totLA2=t2;
+
+  function buildTable(id,rows,tot){
+    document.getElementById(id).innerHTML=`<thead><tr><th>Descrição</th><th>Un</th><th>Qtd</th><th>SICRO</th><th>P.Unit</th><th>Total</th></tr></thead>
+    <tbody>${rows.map(r=>`<tr>${r.map((c,j)=>`<td class="${j>=3?'num':''}">${c}</td>`).join('')}</tr>`).join('')}</tbody>
+    <tfoot><tr><td colspan="5">Total</td><td class="num">${fmtR(tot)}</td></tr></tfoot>`;
+  }
+  buildTable('tabela-la1',rows1,t1);
+  buildTable('tabela-la2',rows2,t2);
+
+  document.getElementById('metricas-orc').innerHTML=`
+    <div class="metric"><div class="val">${fmtR(t1)}</div><div class="lbl">Total LA 1 — Carregadeira</div></div>
+    <div class="metric"><div class="val">${fmtR(t2)}</div><div class="lbl">Total LA 2 — Escavadeira</div></div>
+    <div class="metric"><div class="val amber">${fmtR(Math.abs(t1-t2))}</div><div class="lbl">Diferença</div></div>`;
+
+  const las=[{la:'LA 1',eq:'Carregadeira',tot:t1},{la:'LA 2',eq:'Escavadeira',tot:t2}]
+    .sort((a,b)=>b.tot-a.tot);
+  const maxT=las[0].tot;
+  document.getElementById('tabela-rank').innerHTML=`
+    <thead><tr><th>Posição</th><th>Linha de ação</th><th>Equipamento principal</th><th>Custo total (R$)</th><th>Diferença para a 1ª</th></tr></thead>
+    <tbody>${las.map((l,i)=>`<tr>
+      <td>${i===0?'1º — mais cara':'2º'}</td>
+      <td>${l.la}</td><td>${l.eq}</td>
+      <td class="num">${fmtR(l.tot)}</td>
+      <td class="num">${i===0?'—':fmtR(maxT-l.tot)}</td>
+    </tr>`).join('')}</tbody>`;
+
+  document.getElementById('resultado-orcamento').style.display='block';
+  document.getElementById('resultado-orcamento').scrollIntoView({behavior:'smooth'});
+}
+
+// ============ ABA 2: PRODUÇÃO ============
+let categoriasData=[
+  {desc:'DMT 2.000 a 2.500 m',qtd:15530.15},
+  {desc:'DMT 1.400 a 1.600 m',qtd:75863.23},
+  {desc:'DMT 1.000 a 1.200 m',qtd:88759.68},
+];
+
+function renderCategorias(){
+  document.getElementById('categorias-lista').innerHTML=categoriasData.map((c,i)=>`
+    <div style="display:grid;grid-template-columns:2fr 1fr 32px;gap:10px;align-items:end;margin-bottom:10px">
+      <div class="field"><label>Etapa ${i+1}</label><input type="text" value="${c.desc}" onchange="categoriasData[${i}].desc=this.value"></div>
+      <div class="field"><label>Volume (m³)</label><input type="number" value="${c.qtd}" step="0.01" onchange="categoriasData[${i}].qtd=parseFloat(this.value)"></div>
+      <button onclick="removeCat(${i})" class="iconbtn" style="margin-bottom:8px">×</button>
+    </div>`).join('');
+}
+function addCategoria(){categoriasData.push({desc:'Etapa '+(categoriasData.length+1),qtd:0});renderCategorias();}
+function removeCat(i){categoriasData.splice(i,1);renderCategorias();}
+
+let jornadaMode='hdia';
+function setJornadaMode(m){
+  jornadaMode=m;
+  document.getElementById('jornada-hdia').style.display=m==='hdia'?'block':'none';
+  document.getElementById('jornada-hsem').style.display=m==='hsem'?'block':'none';
+  document.getElementById('btn-hdia').classList.toggle('active',m==='hdia');
+  document.getElementById('btn-hsem').classList.toggle('active',m==='hsem');
+  syncJornada();
+}
+function getHSem(){
+  if(jornadaMode==='hsem') return parseFloat(document.getElementById('h_sem_direto').value)||44;
+  return (parseFloat(document.getElementById('h_dia').value)||8)*(parseFloat(document.getElementById('dias_sem').value)||6);
+}
+function syncJornada(){
+  const hS=getHSem();
+  const ut=document.getElementById('unidade_tempo').value;
+  const semsP={quinzena:2,mes:4,semana:1}[ut];
+  const hP=hS*semsP;
+  const ul={quinzena:'Quinzena',mes:'Mês',semana:'Semana'}[ut];
+  document.getElementById('jornada-display').textContent=fmtN(hS,0)+' h/semana';
+  document.getElementById('quinzena-display').textContent=ul+' = '+fmtN(hP,0)+' h';
+  hSem_global=hS;
+}
+
+function betaCDF(x,a,b){
+  if(x<=0)return 0;if(x>=1)return 1;
+  const steps=1000,dx=x/steps;let sum=0;
+  for(let k=0;k<=steps;k++){const xi=k*dx;const f=Math.pow(xi,a-1)*Math.pow(1-xi,b-1);sum+=(k===0||k===steps)?f*0.5:f;}
+  sum*=dx;
+  function lgamma(z){const c=[76.18009172947146,-86.50532032941677,24.01409824083091,-1.231739572450155,0.1208650973866179e-2,-0.5395239384953e-5];let y=z,tmp=z+5.5;tmp=(z+0.5)*Math.log(tmp)-tmp;let ser=1.000000000190015;for(let j=0;j<6;j++)ser+=c[j]/(++y);return tmp+Math.log(2.5066282746310005*ser/z);}
+  const B=Math.exp(lgamma(a)+lgamma(b)-lgamma(a+b));
+  return Math.min(1,sum/B);
+}
+
+function calcProducao(){
+  const prod=parseFloat(document.getElementById('prod_h').value);
+  const hS=getHSem();
+  const folgaSem=parseFloat(document.getElementById('folga_sem').value);
+  const I=parseFloat(document.getElementById('curva_I').value)/100;
+  const s=parseFloat(document.getElementById('curva_s').value);
+  const ut=document.getElementById('unidade_tempo').value;
+  const semsP={quinzena:2,mes:4,semana:1}[ut];
+  const hP=hS*semsP;
+  const folgaH=folgaSem*hS;
+  const ul={quinzena:'Quinzena',mes:'Mês',semana:'Semana'}[ut];
+  unTempo_global=ut;
+
+  let totalH=0;
+  const etapas=categoriasData.map((c,i)=>{
+    const h=c.qtd/prod;
+    totalH+=h;
+    const temFolga=i<categoriasData.length-1;
+    if(temFolga)totalH+=folgaH;
+    return{desc:c.desc,qtd:c.qtd,h,dias:h/((hS)/( document.getElementById('h_dia')?parseFloat(document.getElementById('h_dia').value)||8:8)),semanas:h/hS,temFolga,folgaSem};
+  });
+
+  const N=Math.ceil(totalH/hP);
+  N_global=N;hSem_global=hS;
+
+  const a_p=s*I+1,b_p=s*(1-I)+1;
+  let periodos=[],prev=0;
+  for(let k=1;k<=N;k++){
+    const x=k/N;
+    const acum=k===N?100:betaCDF(x,a_p,b_p)*100;
+    periodos.push({k,acum:parseFloat(acum.toFixed(1)),incr:parseFloat((acum-prev).toFixed(1))});
+    prev=acum;
+  }
+  periodos_global=periodos;
+
+  document.getElementById('metricas-prod').innerHTML=`
+    <div class="metric"><div class="val">${fmtN(totalH,2)} h</div><div class="lbl">Tempo total de máquina</div></div>
+    <div class="metric"><div class="val">${fmtN(totalH/hS,2)} sem</div><div class="lbl">Semanas totais</div></div>
+    <div class="metric"><div class="val">${fmtN(hS,0)} h/sem</div><div class="lbl">Jornada semanal</div></div>
+    <div class="metric"><div class="val amber">${N}</div><div class="lbl">N — ${ul}s (Curva S)</div></div>`;
+
+  document.getElementById('tabela-etapas').innerHTML=`
+    <thead><tr><th>Etapa</th><th>Volume (m³)</th><th>Tempo (h)</th><th>Semanas</th><th>Folga</th></tr></thead>
+    <tbody>${etapas.map(e=>`<tr><td>${e.desc}</td><td class="num">${fmtN(e.qtd)}</td>
+      <td class="num">${fmtN(e.h,2)}</td><td class="num">${fmtN(e.semanas,2)}</td>
+      <td>${e.temFolga?e.folgaSem+' sem':'—'}</td></tr>`).join('')}</tbody>`;
+
+  document.getElementById('tabela-curva').innerHTML=`
+    <thead><tr><th>${ul}</th><th>k/N</th><th>Acumulado (%)</th><th>Avanço no período (%)</th></tr></thead>
+    <tbody>${periodos.map(p=>`<tr><td>${p.k}</td><td class="num">${(p.k/N).toFixed(4)}</td>
+      <td class="num">${p.acum}%</td><td class="num">${p.incr}%</td></tr>`).join('')}</tbody>`;
+
+  if(chartCurvaS)chartCurvaS.destroy();
+  chartCurvaS=new Chart(document.getElementById('chartCurvaS'),{
+    type:'line',
+    data:{labels:periodos.map(p=>p.k),datasets:[{
+      label:'% Acumulado',data:periodos.map(p=>p.acum),
+      borderColor:'#2f5233',borderWidth:2.5,backgroundColor:'rgba(47,82,51,0.10)',fill:true,
+      pointBackgroundColor:'#bd6b2c',pointRadius:5,pointHoverRadius:7,tension:0.4
+    }]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false},
+      tooltip:{callbacks:{label:(c)=>c.parsed.y.toFixed(1)+'%'}}},
+      scales:{x:{title:{display:true,text:ul},grid:{display:false},ticks:{autoSkip:false}},
+        y:{min:0,max:100,ticks:{callback:v=>v+'%'},title:{display:true,text:'% Acumulado'}}}}
+  });
+
+  document.getElementById('resultado-producao').style.display='block';
+  document.getElementById('resultado-producao').scrollIntoView({behavior:'smooth'});
+}
+
+// ============ ABA 3: HISTOGRAMA ============
+let cacambasData=[
+  {desc:'DMT 2.000 a 2.500 m',cb:7,semanas:1.99},
+  {desc:'Folga',cb:0,semanas:2},
+  {desc:'DMT 1.400 a 1.600 m',cb:6,semanas:7.73},
+  {desc:'Folga',cb:0,semanas:2},
+  {desc:'DMT 1.000 a 1.200 m',cb:6,semanas:9.1},
+];
+
+function renderCacambas(){
+  document.getElementById('cacambas-lista').innerHTML=cacambasData.map((c,i)=>`
+    <div style="display:grid;grid-template-columns:2fr 120px 130px 32px;gap:8px;align-items:center;margin-bottom:8px">
+      <input type="text" value="${c.desc}" onchange="cacambasData[${i}].desc=this.value">
+      <input type="number" value="${c.cb}" step="1" min="0" onchange="cacambasData[${i}].cb=parseInt(this.value)">
+      <input type="number" value="${c.semanas}" step="0.1" min="0.1" onchange="cacambasData[${i}].semanas=parseFloat(this.value)">
+      <button onclick="removeCacamba(${i})" class="iconbtn">×</button>
+    </div>`).join('');
+}
+function addCacamba(){cacambasData.push({desc:'Nova etapa',cb:6,semanas:1});renderCacambas();}
+function removeCacamba(i){cacambasData.splice(i,1);renderCacambas();}
+
+function calcHistograma(){
+  const ut=document.getElementById('unidade_tempo').value||'quinzena';
+  const semsP={quinzena:2,mes:4,semana:1}[ut];
+  const ul={quinzena:'Quinzena',mes:'Mês',semana:'Semana'}[ut];
+
+  let labels=[],vals=[],colors=[],periodo=1;
+  const palette={7:'#bd6b2c',6:'#2f5233',5:'#3a6ea5',4:'#8a6d3b',0:'#b8b09c'};
+  const seen={};
+
+  cacambasData.forEach(c=>{
+    const nP=Math.ceil(c.semanas/semsP);
+    const color=palette[c.cb]||'#888780';
+    if(!seen[c.cb]) seen[c.cb]={desc:c.cb===0?'Folga (0 caçambas)':c.cb+' caçambas',color};
+    for(let k=0;k<nP;k++){labels.push(String(periodo++));vals.push(c.cb);colors.push(color);}
+  });
+
+  document.getElementById('legend-hist').innerHTML=Object.values(seen).map(l=>
+    `<span><span class="legend-dot" style="background:${l.color}"></span>${l.desc}</span>`).join('');
+
+  if(chartHist)chartHist.destroy();
+  chartHist=new Chart(document.getElementById('chartHistograma'),{
+    type:'bar',
+    data:{labels,datasets:[{label:'Caçambas',data:vals,backgroundColor:colors,borderWidth:0,categoryPercentage:0.92,barPercentage:0.96}]},
+    options:{responsive:true,maintainAspectRatio:false,
+      plugins:{legend:{display:false},tooltip:{callbacks:{label:(c)=>c.parsed.y===0?'Folga':c.parsed.y+' caçambas'}}},
+      scales:{x:{title:{display:true,text:ul},grid:{display:false},ticks:{autoSkip:false}},
+        y:{beginAtZero:true,ticks:{stepSize:1},title:{display:true,text:'Nº de caçambas'}}}}
+  });
+
+  let p2=0;
+  document.getElementById('tabela-hist').innerHTML=`
+    <thead><tr><th>${ul}</th><th>Etapa</th><th>Semanas</th><th>Caçambas E9667</th></tr></thead>
+    <tbody>${cacambasData.map(c=>{
+      const nP=Math.ceil(c.semanas/semsP);
+      return Array.from({length:nP},(_,k)=>`<tr><td>${++p2}</td><td>${c.desc}</td>
+        <td class="num">${c.semanas}</td>
+        <td class="num">${c.cb===0?'— (folga)':c.cb}</td></tr>`).join('');
+    }).join('')}</tbody>`;
+
+  document.getElementById('resultado-histograma').style.display='block';
+  document.getElementById('resultado-histograma').scrollIntoView({behavior:'smooth'});
+}
+
+// ============ ABA 4: INDICADORES ============
+let avaliacoesData=[
+  {periodo:1,pct_realizado:5.7,puOCA:servicosData.map(s=>({...s,pu_oca:s.pu1*1.05}))},
+  {periodo:3,pct_realizado:34.3,puOCA:servicosData.map(s=>({...s,pu_oca:s.pu1*1.08}))},
+];
+
+function renderAvaliacoes(){
+  document.getElementById('avaliacoes-lista').innerHTML=avaliacoesData.map((av,i)=>`
+    <div class="sub-card">
+      <div class="sub-card-head">
+        <strong>Avaliação ${i+1} — ao final do período ${av.periodo}</strong>
+        <button onclick="removeAvaliacao(${i})" class="link-remove">remover</button>
+      </div>
+      <div class="grid-3" style="margin-bottom:10px">
+        <div class="field">
+          <label>Período avaliado (nº)</label>
+          <input type="number" value="${av.periodo}" step="1" min="1" onchange="avaliacoesData[${i}].periodo=parseInt(this.value)">
+        </div>
+        <div class="field">
+          <label>% Realizado (medição) <span class="hint">(acumulado até o período)</span></label>
+          <input type="number" value="${av.pct_realizado}" step="0.1" min="0" max="100" onchange="avaliacoesData[${i}].pct_realizado=parseFloat(this.value)">
+        </div>
+        <div class="field" style="display:flex;align-items:flex-end">
+          <span style="font-size:12px;color:var(--text3);padding-bottom:8px">% Planejado (curva S):<br>
+          <strong style="color:var(--accent)">${periodos_global[av.periodo-1]?periodos_global[av.periodo-1].acum+'%':'— (calcule a aba Produção)'}</strong></span>
+        </div>
+      </div>
+      <p style="font-size:12px;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:8px">Preços unitários médios do OCA no período (R$/m³)</p>
+      ${servicosData.map((s,j)=>`
+        <div style="display:grid;grid-template-columns:2fr 1fr;gap:8px;margin-bottom:6px;align-items:end">
+          <label style="font-size:12px">${s.desc}</label>
+          <input type="number" value="${av.puOCA&&av.puOCA[j]?av.puOCA[j].pu_oca:(s.pu1*1.05).toFixed(2)}" step="0.01"
+            onchange="if(!avaliacoesData[${i}].puOCA)avaliacoesData[${i}].puOCA=[];if(!avaliacoesData[${i}].puOCA[${j}])avaliacoesData[${i}].puOCA[${j}]={};avaliacoesData[${i}].puOCA[${j}].pu_oca=parseFloat(this.value)">
+        </div>`).join('')}
+    </div>`).join('');
+}
+
+function addAvaliacao(){
+  const nextP=avaliacoesData.length>0?avaliacoesData[avaliacoesData.length-1].periodo+1:1;
+  avaliacoesData.push({periodo:nextP,pct_realizado:0,puOCA:servicosData.map(s=>({...s,pu_oca:s.pu1}))});
+  renderAvaliacoes();
+}
+function removeAvaliacao(i){avaliacoesData.splice(i,1);renderAvaliacoes();}
+
+function puxarOrcamento(){
+  if(totLA1===0&&totLA2===0){alert('Calcule o orçamento na aba Orçamento primeiro.');return;}
+  const maiorTotal=Math.max(totLA1,totLA2);
+  document.getElementById('orc_total').value=maiorTotal.toFixed(2);
+}
+
+function calcIndicadores(){
+  const orcTotal=parseFloat(document.getElementById('orc_total').value);
+  let rows='';
+  avaliacoesData.forEach(av=>{
+    const vp_pct=periodos_global[av.periodo-1]?periodos_global[av.periodo-1].acum:null;
+    if(vp_pct===null){rows+=`<tr><td>${av.periodo}</td><td colspan="7" style="color:var(--danger)">Calcule a Curva S na aba Produção primeiro.</td></tr>`;return;}
+    const VA=av.pct_realizado/100*orcTotal;
+    const VP=vp_pct/100*orcTotal;
+    const IDP=VA/VP;
+
+    // CR: recalcula com preços OCA
+    let CR=0;
+    servicosData.forEach((s,j)=>{
+      const puOca=av.puOCA&&av.puOCA[j]?av.puOCA[j].pu_oca:s.pu1;
+      CR+=s.qtd*puOca;
+    });
+    CR=CR*(av.pct_realizado/100);
+    const IDC=VA/CR;
+
+    const bIDP=IDP>=1?'badge-green':'badge-red';
+    const bIDC=IDC>=1?'badge-green':'badge-red';
+    rows+=`<tr>
+      <td>${av.periodo}</td>
+      <td class="num">${vp_pct}%</td>
+      <td class="num">${av.pct_realizado}%</td>
+      <td class="num">${fmtR(VA)}</td>
+      <td class="num">${fmtR(CR)}</td>
+      <td class="num"><span class="badge ${bIDP}">${IDP.toFixed(3)}</span></td>
+      <td class="num"><span class="badge ${bIDC}">${IDC.toFixed(3)}</span></td>
+      <td><span class="badge ${bIDP}">${IDP>=1?'Adiantada':'Atrasada'}</span> <span class="badge ${bIDC}">${IDC>=1?'Superavitária':'Deficitária'}</span></td>
+    </tr>`;
+  });
+
+  document.getElementById('tabela-indicadores').innerHTML=`
+    <thead><tr><th>Período</th><th>VP (%)</th><th>VA (%)</th><th>VA (R$)</th><th>CR (R$)</th><th>IDP</th><th>IDC</th><th>Situação</th></tr></thead>
+    <tbody>${rows}</tbody>`;
+
+  // Viabilidade (baseada no último período com IDC)
+  const ultimo=avaliacoesData[avaliacoesData.length-1];
+  if(ultimo&&periodos_global[ultimo.periodo-1]){
+    const vp_pct=periodos_global[ultimo.periodo-1].acum;
+    const VA=ultimo.pct_realizado/100*orcTotal;
+    const VP=vp_pct/100*orcTotal;
+    let CR=0;
+    servicosData.forEach((s,j)=>{const pu=ultimo.puOCA&&ultimo.puOCA[j]?ultimo.puOCA[j].pu_oca:s.pu1;CR+=s.qtd*pu;});
+    CR*=ultimo.pct_realizado/100;
+    const IDC=VA/CR;
+    const viavelCusto=IDC>=1;
+    const viavelPrazo=VA>=VP;
+    document.getElementById('texto-viabilidade').innerHTML=`
+      <div class="metric-row">
+        <div class="metric"><div class="val ${viavelCusto?'':'amber'}">${IDC.toFixed(3)}</div><div class="lbl">IDC (período ${ultimo.periodo})</div></div>
+        <div class="metric"><div class="val ${viavelPrazo?'':'amber'}">${(VA/VP).toFixed(3)}</div><div class="lbl">IDP (período ${ultimo.periodo})</div></div>
+      </div>
+      <div class="info-box">
+        <strong>Viabilidade de execução com meios próprios:</strong><br>
+        ${viavelCusto&&viavelPrazo
+          ?'IDC ≥ 1 e IDP ≥ 1 — obra adiantada e superavitária. <strong>O Btl tem condições financeiras e de prazo para terminar a obra com meios próprios.</strong>'
+          :!viavelCusto&&!viavelPrazo
+          ?'IDC < 1 e IDP < 1 — obra deficitária e atrasada. <strong>Não é viável concluir a obra com meios próprios sem reforço de recursos e prazo.</strong>'
+          :!viavelCusto
+          ?'IDC < 1 — obra deficitária. O custo real supera o planejado. <strong>O Btl pode estar com dificuldade financeira para terminar com meios próprios.</strong>'
+          :'IDC ≥ 1 mas IDP < 1 — obra superavitária porém atrasada. <strong>Financeiramente viável, mas o prazo precisa ser recuperado.</strong>'}
+      </div>`;
+    document.getElementById('card-viabilidade').style.display='block';
+  }
+
+  document.getElementById('resultado-indicadores').style.display='block';
+  document.getElementById('resultado-indicadores').scrollIntoView({behavior:'smooth'});
+}
+
+// ============ INIT ============
+renderServicos();
+renderCategorias();
+renderCacambas();
+renderAvaliacoes();
+syncJornada();
+</script>
+</body>
+</html>
